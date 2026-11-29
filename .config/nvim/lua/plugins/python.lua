@@ -129,7 +129,9 @@ return {
       local dap = require("dap")
 
       require("dap-python").setup()
-      dap.configurations.python = debug_configs
+      if vim.uv.fs_stat("backend/manage.py") then
+        dap.configurations.python = debug_configs
+      end
     end,
   },
 }

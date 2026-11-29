@@ -1,3 +1,4 @@
+local has = require("util").has
 local venv = os.getenv("VIRTUAL_ENV")
 
 return {
@@ -12,14 +13,26 @@ return {
       local lint = require("lint")
       lint.linters_by_ft = opts.linters_by_ft
 
-      -- Override mypy to use venv if available (keep default config otherwise)
+      -- Prefer the venv's mypy/ruff so they see the project's dependencies
       if venv then
-        lint.linters.mypy.cmd = venv .. "/bin/mypy"
+        for _, name in ipairs({ "mypy", "ruff" }) do
+          local venv_cmd = venv .. "/bin/" .. name
+          if has(venv_cmd) then
+            lint.linters[name].cmd = venv_cmd
+          end
+        end
       end
 
-      -- Override ruff to use venv if available
-      if venv then
-        lint.linters.ruff.cmd = venv .. "/bin/ruff"
+      local function is_available(name)
+        local linter = lint.linters[name]
+        if type(linter) == "function" then
+          linter = linter()
+        end
+        local cmd = linter.cmd
+        if type(cmd) == "function" then
+          cmd = cmd()
+        end
+        return has(cmd)
       end
 
       -- mypy's default parser requires a trailing [error-code], which
@@ -43,7 +56,8 @@ return {
       vim.api.nvim_create_autocmd({ "BufWritePost", "BufEnter", "InsertLeave" }, {
         group = vim.api.nvim_create_augroup("nvim-lint", { clear = true }),
         callback = function()
-          lint.try_lint()
+          local names = lint._resolve_linter_by_ft(vim.bo.filetype)
+          lint.try_lint(vim.tbl_filter(is_available, names))
         end,
       })
     end,

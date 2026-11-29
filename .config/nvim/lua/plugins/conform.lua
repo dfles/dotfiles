@@ -15,6 +15,8 @@ return {
     },
     opts = {
       notify_on_error = false,
+      -- Missing formatters fall back to LSP formatting; `:ConformInfo` lists them.
+      notify_no_formatters = false,
       format_on_save = function(bufnr)
         if vim.b[bufnr].disable_autoformat then
           return nil

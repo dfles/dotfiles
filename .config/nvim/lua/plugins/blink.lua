@@ -8,10 +8,8 @@ return {
       {
         "L3MON4D3/LuaSnip",
         version = "2.*",
-        build = (function()
-          -- Build Step is needed for regex support in snippets.
-          return "make install_jsregexp"
-        end)(),
+        -- Build Step is needed for regex support in snippets.
+        build = require("util").has("make") and "make install_jsregexp" or nil,
         dependencies = {
           -- `friendly-snippets` contains a variety of premade snippets.
           --    See the README about individual language/framework/plugin snippets:

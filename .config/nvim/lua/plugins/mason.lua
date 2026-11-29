@@ -3,7 +3,7 @@ local has = require("util").has
 local tools = {
   binary = { "lua-language-server", "stylua", "terraform-ls", "ruff" },
   npm = { "vtsls", "eslint-lsp", "prettier" },
-  pypi = { "basedpyright", "sqlfmt" },
+  pypi = { "sqlfmt" },
 }
 
 return {

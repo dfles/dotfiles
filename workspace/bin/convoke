@@ -6,7 +6,12 @@
 # session, runs cogitate in the left pane, and opens the Rite of Implementation
 # in nvim on the right once it appears.
 #
-# Usage: convoke <ISSUE-ID>   (e.g. convoke ENG-999999)
+# Usage: convoke [--base=<branch>] <ISSUE-ID>   (e.g. convoke ENG-999999)
+#
+# Options:
+#   --base=<branch>   Branch to start the worktree from (default: main)
+#
+# Other --flags are forwarded to cogitate.
 #
 # Required environment:
 #   LINEAR_API_KEY   — Linear personal API key
@@ -39,7 +44,7 @@ for arg in "$@"; do
     esac
 done
 
-[[ -z "$ISSUE_ID" ]] && heresy "No issue identifier provided.\n     Usage: convoke [--no-claude] <ISSUE-ID>"
+[[ -z "$ISSUE_ID" ]] && heresy "No issue identifier provided.\n     Usage: convoke [--base=<branch>] [--no-claude] <ISSUE-ID>"
 
 for cmd in curl jq tmux nvim cogitate; do
     command -v "$cmd" &>/dev/null || heresy "Required instrument '${cmd}' absent from the machine spirit matrix."

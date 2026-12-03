@@ -8,6 +8,7 @@
 # Usage: cogitate <ISSUE-ID>   (e.g. cogitate ENG-999999)
 #
 # Options:
+#   --base=<branch>      Branch to start the worktree from (default: main)
 #   --model=<name>       Model for the interactive session (default: opus)
 #   --plan-model=<name>  Model for the Planning Cogitator (default: fable)
 #
@@ -60,7 +61,7 @@ echo ""
 # ── Validate ───────────────────────────────────────────────────────────────────
 NO_CLAUDE=false
 LINK_DEPS=true
-TARGET_BRANCH=""
+BASE_BRANCH=""
 ISSUE_ID=""
 CLAUDE_MODEL="opus"
 PLAN_MODEL="fable"
@@ -68,7 +69,7 @@ for arg in "$@"; do
     case "$arg" in
         --no-claude)    NO_CLAUDE=true ;;
         --no-link-deps) LINK_DEPS=false ;;
-        --target=*)     TARGET_BRANCH="${arg#--target=}" ;;
+        --base=*)       BASE_BRANCH="${arg#--base=}" ;;
         --model=*)      CLAUDE_MODEL="${arg#--model=}" ;;
         --plan-model=*) PLAN_MODEL="${arg#--plan-model=}" ;;
         *)              ISSUE_ID="$arg" ;;
@@ -77,7 +78,7 @@ done
 CLAUDE_MODEL=$(resolve_model "$CLAUDE_MODEL")
 PLAN_MODEL=$(resolve_model "$PLAN_MODEL")
 
-[[ -z "$ISSUE_ID" ]] && heresy "No issue identifier provided.\n     Usage: cogitate [--no-claude] [--no-link-deps] [--target=<branch>] [--model=<name>] [--plan-model=<name>] <ISSUE-ID>"
+[[ -z "$ISSUE_ID" ]] && heresy "No issue identifier provided.\n     Usage: cogitate [--no-claude] [--no-link-deps] [--base=<branch>] [--model=<name>] [--plan-model=<name>] <ISSUE-ID>"
 
 for cmd in curl jq git claude; do
     command -v "$cmd" &>/dev/null || heresy "Required instrument '${cmd}' absent from the machine spirit matrix."
@@ -163,7 +164,7 @@ else
     litany "Fetching latest from origin..."
     git fetch origin >/dev/null 2>&1
 
-    START_POINT="origin/${TARGET_BRANCH:-main}"
+    START_POINT="origin/${BASE_BRANCH:-main}"
     litany "Branching from ${START_POINT}"
 
     git worktree add --no-track "$WORKTREE_PATH" -b "$BRANCH_NAME" "$START_POINT" >/dev/null 2>&1 \

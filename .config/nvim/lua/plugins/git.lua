@@ -19,7 +19,6 @@ local function toggle_inline_diff()
   local gs = require("gitsigns")
   local on = gs.toggle_deleted()
   gs.toggle_linehl(on)
-  gs.toggle_word_diff(on)
 end
 
 return {

@@ -1,6 +1,6 @@
 ---
 name: sanction
-description: Conduct a structured pull-request review and produce a numbered review file — findings banded by severity and confidence, plus separate Nits and While-we're-here sections — alongside a terse chat index. Use when the user invokes `/sanction <PR#>` or asks to review a GitHub PR using the sanction methodology. Fetches PR details, Linear context, and pending review drafts via `gh` and the Linear API; writes the detailed review to `.sanction-review.md` and reports only an index in chat.
+description: Conduct a structured pull-request review and produce a numbered review file — findings banded by severity and confidence, plus separate Nits and While-we're-here sections — alongside a terse chat index. Use when the user invokes `/sanction <PR#>` or asks to review a GitHub PR using the sanction methodology. Fetches PR details and pending review drafts via `gh` and Linear context via the Linear MCP; writes the detailed review to `.sanction-review.md` and reports only an index in chat.
 user_invocable: true
 ---
 
@@ -42,13 +42,7 @@ gh api "repos/{owner}/{repo}/pulls/<PR>/reviews" --paginate \
     done
 ```
 
-If `LINEAR_API_KEY` is set, extract Linear issue IDs from the PR body and branch name (pattern `[A-Z]+-[0-9]+`) and fetch each:
-
-```bash
-curl -s -X POST -H "Authorization: $LINEAR_API_KEY" -H "Content-Type: application/json" \
-  --data '{"query":"query($id:String!){issue(id:$id){identifier title description parent{identifier title description} project{name description}}}","variables":{"id":"<ISSUE-ID>"}}' \
-  https://api.linear.app/graphql
-```
+Extract Linear issue IDs from the PR body and branch name (pattern `[A-Z]+-[0-9]+`) and fetch each with the Linear MCP (`mcp__linear-server__*`): `get_issue` for the issue, its parent and project, and `list_comments` for decisions and scope cuts made in discussion. If the Linear MCP is not connected, review without Linear context and say so in the chat index.
 
 ## 2. Read the changeset
 

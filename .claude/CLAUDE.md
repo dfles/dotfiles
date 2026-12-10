@@ -71,7 +71,7 @@ These team norms apply to anything drafted for another person: PR descriptions, 
 
 # Git Commit Best Practices
 
-- Before making commits be sure to fix any lint/formatting issues. The project itself should have rules for linting/formatting
+- When a project has no pre-commit hook for lint/formatting, fix lint/formatting issues before committing, using the project's own rules. Where a hook does it, leave it to the hook.
 
 # Python Development
 

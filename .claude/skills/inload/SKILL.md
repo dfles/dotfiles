@@ -21,36 +21,17 @@ If the user gave neither, ask for one before continuing.
 
 ## 2. Fetch the issue
 
-Prefer the **Linear MCP** if its tools are available (`mcp__linear-server__*`):
+Use the Linear MCP (`mcp__linear-server__*`):
 
 - `get_issue` for the issue itself (title, description, state, assignee, labels, parent, project, sub-issues, relations).
-- `list_comments` for the discussion on the issue.
+- `list_comments` for the discussion on the issue. The comments often hold the real intent, scope cuts, and decisions, so read them.
+- `extract_images` for screenshots or mocks embedded in the description or comments, when they carry the requirement.
 
-If the Linear MCP is **not** available, fall back to the GraphQL API. `LINEAR_API_KEY` must be set in the environment:
-
-```bash
-curl -s -X POST -H "Authorization: $LINEAR_API_KEY" -H "Content-Type: application/json" \
-  --data '{"query":"query($id:String!){issue(id:$id){identifier title description branchName state{name} assignee{name} labels{nodes{name}} parent{identifier title description} children{nodes{identifier title state{name}}} relations{nodes{type relatedIssue{identifier title}}} project{id name description} comments{nodes{body user{name}}}}}","variables":{"id":"<ISSUE-ID>"}}' \
-  https://api.linear.app/graphql
-```
-
-If neither path works (no MCP and no `LINEAR_API_KEY`, or the response has an `errors` array / no issue), stop and tell the user what is missing.
-
-Capture: title, description, current state, parent, sub-issues, related issues, project, and the comment thread. The comments often hold the real intent, scope cuts, and decisions — read them.
+If the Linear MCP is not connected or the issue is not found, stop and tell the user what is missing.
 
 ## 3. Read the project and any design / context docs
 
-The issue usually belongs to a Linear **project**, and the project is where the broader goal and design thinking live. Read the project description and any documents attached to it.
-
-Via the MCP: `get_project` for the project (description and content), and `list_documents` / `get_document` for documents under it.
-
-Via GraphQL, fetch the project's content and its documents:
-
-```bash
-curl -s -X POST -H "Authorization: $LINEAR_API_KEY" -H "Content-Type: application/json" \
-  --data '{"query":"query($id:String!){project(id:$id){name description content documents{nodes{title content url}}}}","variables":{"id":"<PROJECT-ID>"}}' \
-  https://api.linear.app/graphql
-```
+The issue usually belongs to a Linear **project**, and the project is where the broader goal and design thinking live. Read the project with `get_project`, and its documents with `list_documents` / `get_document`.
 
 Also follow any design-doc or spec links found in the issue or project (Linear documents, Google Docs, Figma, etc.) where you can reach them.
 

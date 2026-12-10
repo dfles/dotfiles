@@ -1,6 +1,6 @@
 ---
 name: cogitate
-description: Generate an implementation plan for a Linear issue, written to RITE_OF_IMPLEMENTATION.md in the current directory. Use when the user invokes `/cogitate <ISSUE-ID>` or asks for an implementation plan for a specific Linear ticket. Fetches the issue via the Linear API, explores the codebase for relevant patterns, and produces a structured plan the engineer reviews before implementation.
+description: Generate an implementation plan for a Linear issue, written to RITE_OF_IMPLEMENTATION.md in the current directory. Use when the user invokes `/cogitate <ISSUE-ID>` or asks for an implementation plan for a specific Linear ticket. Fetches the issue via the Linear MCP, explores the codebase for relevant patterns, and produces a structured plan the engineer reviews before implementation.
 user_invocable: true
 ---
 
@@ -12,15 +12,11 @@ If the user did not provide an issue ID, ask for one before continuing.
 
 ## 1. Fetch the issue
 
-`LINEAR_API_KEY` must be set in the environment. Query the Linear GraphQL API:
+When the prompt already carries the issue data (the `cogitate` bin wrapper pre-fetches it), use that and skip this step.
 
-```bash
-curl -s -X POST -H "Authorization: $LINEAR_API_KEY" -H "Content-Type: application/json" \
-  --data '{"query":"query($id:String!){issue(id:$id){identifier title description branchName parent{identifier title description} project{name description}}}","variables":{"id":"<ISSUE-ID>"}}' \
-  https://api.linear.app/graphql
-```
+Otherwise fetch the issue with the Linear MCP (`mcp__linear-server__*`): `get_issue` for the title, description, branch name, parent and project, and `list_comments` for the discussion, which often holds scope cuts and decisions. Read the parent issue and the project description when the issue has them.
 
-Capture title, description, branch name, parent issue, and project context. If the response contains an `errors` array or no issue, stop and tell the user.
+If the Linear MCP is not connected or the issue is not found, stop and tell the user.
 
 ## 2. Explore the codebase
 
